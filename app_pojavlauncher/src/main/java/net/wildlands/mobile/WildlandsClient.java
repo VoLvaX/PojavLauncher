@@ -39,13 +39,13 @@ public final class WildlandsClient {
     // ---- запечатать пароль открытым ключом сервера (RSA-OAEP SHA-256, как у десктопа) ----
     private String sealSecret(String nick, String password) throws Exception {
         String pem = ((Map<?, ?>) Json.parse(get("/wl/key", null))).get("key").toString();
-        byte[] der = Base64.getMimeDecoder().decode(pem.replaceAll("-----[^-]+-----", "").replaceAll("\\s", ""));
+        byte[] der = android.util.Base64.decode(pem.replaceAll("-----[^-]+-----", "").replaceAll("\\s", ""), android.util.Base64.DEFAULT);
         PublicKey pub = KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(der));
         Cipher c = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
         c.init(Cipher.ENCRYPT_MODE, pub, new OAEPParameterSpec("SHA-256", "MGF1", new MGF1ParameterSpec("SHA-256"), PSource.PSpecified.DEFAULT));
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("p", password); payload.put("n", nick); payload.put("t", System.currentTimeMillis());
-        return Base64.getEncoder().encodeToString(c.doFinal(Json.write(payload).getBytes(StandardCharsets.UTF_8)));
+        return android.util.Base64.encodeToString(c.doFinal(Json.write(payload).getBytes(StandardCharsets.UTF_8)), android.util.Base64.NO_WRAP);
     }
 
     public void register(String nick, String password, String androidId) throws Exception { auth("/wl/register", nick, password, androidId); }
@@ -75,8 +75,8 @@ public final class WildlandsClient {
     public Map<?, ?> pack(String expectedPublicKeyB64) throws Exception {
         Map<?, ?> env = (Map<?, ?>) Json.parse(get("/wl/pack", null));
         String manifest = str(env, "manifest");
-        byte[] sig = Base64.getDecoder().decode(str(env, "signature"));
-        byte[] keyDer = Base64.getDecoder().decode(expectedPublicKeyB64);
+        byte[] sig = android.util.Base64.decode(str(env, "signature"), android.util.Base64.DEFAULT);
+        byte[] keyDer = android.util.Base64.decode(expectedPublicKeyB64, android.util.Base64.DEFAULT);
         PublicKey pub = KeyFactory.getInstance("Ed25519").generatePublic(new X509EncodedKeySpec(keyDer));
         Signature s = Signature.getInstance("Ed25519");
         s.initVerify(pub); s.update(manifest.getBytes(StandardCharsets.UTF_8));

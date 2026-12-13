@@ -29,6 +29,9 @@ public class MinecraftAccount {
     public String xuid;
     public long expiresAt;
     public String skinFaceBase64;
+    // Wildlands: аккаунт сервера Wildlands (вход через WildlandsClient, запуск с authlib-injector)
+    public boolean isWildlands = false;
+    public String wlAuthUrl;
     private Bitmap mFaceCache;
     
     void updateSkinFace(String uuid) {
