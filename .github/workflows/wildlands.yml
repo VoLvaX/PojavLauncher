@@ -28,13 +28,14 @@ jobs:
 
       - name: Get Java runtimes (bundled into the APK)
         run: |
-          set -e
-          base="https://nightly.link/PojavLauncherTeam/android-openjdk-build-multiarch/workflows/build"
+          set -euo pipefail
+          # Рантайм берём из живого репозитория Amethyst (преемник Pojav) через nightly.link — публично, без логина.
+          base="https://nightly.link/AngelAuraMC/angelauramc-openjdk-build/workflows/build"
           comp="app_pojavlauncher/src/main/assets/components"
           mkdir -p "$comp/jre" "$comp/jre-new" "$comp/jre-21"
-          wget -q "$base/buildjre8/jre8-pojav.zip"     -O jre8.zip
-          wget -q "$base/buildjre17-21/jre17-pojav.zip" -O jre17.zip
-          wget -q "$base/buildjre17-21/jre21-pojav.zip" -O jre21.zip
+          echo "jre8..." ; curl -fL --retry 3 "$base/buildjre8/jre8-pojav.zip"      -o jre8.zip
+          echo "jre17..."; curl -fL --retry 3 "$base/buildjre17-21/jre17-pojav.zip" -o jre17.zip
+          echo "jre21..."; curl -fL --retry 3 "$base/buildjre17-21/jre21-pojav.zip" -o jre21.zip
           unzip -q jre8.zip  -d "$comp/jre"
           unzip -q jre17.zip -d "$comp/jre-new"
           unzip -q jre21.zip -d "$comp/jre-21"
