@@ -1,8 +1,7 @@
 name: Wildlands Build
 
-# Минимальная надёжная сборка APK для мобильного лаунчера Wildlands.
-# Без apt и без скачивания JRE из upstream-артефактов (они могли истечь — проект закрыт).
-# Рантайм игры не кладём в APK: для входа он не нужен, а для запуска игры подключим на Этапе B.
+# Сборка APK мобильного лаунчера Wildlands с зашитым Java-рантаймом.
+# Рантаймы берём публично через nightly.link (без логина в GitHub), а не через authed-артефакты upstream.
 
 on:
   push:
@@ -26,6 +25,20 @@ jobs:
         run: |
           cd app_pojavlauncher/libs
           wget -q https://github.com/PojavLauncherTeam/LTW/releases/latest/download/ltw-release.aar
+
+      - name: Get Java runtimes (bundled into the APK)
+        run: |
+          set -e
+          base="https://nightly.link/PojavLauncherTeam/android-openjdk-build-multiarch/workflows/build"
+          comp="app_pojavlauncher/src/main/assets/components"
+          mkdir -p "$comp/jre" "$comp/jre-new" "$comp/jre-21"
+          wget -q "$base/buildjre8/jre8-pojav.zip"     -O jre8.zip
+          wget -q "$base/buildjre17-21/jre17-pojav.zip" -O jre17.zip
+          wget -q "$base/buildjre17-21/jre21-pojav.zip" -O jre21.zip
+          unzip -q jre8.zip  -d "$comp/jre"
+          unzip -q jre17.zip -d "$comp/jre-new"
+          unzip -q jre21.zip -d "$comp/jre-21"
+          echo "jre-21 contents:"; ls -la "$comp/jre-21"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
