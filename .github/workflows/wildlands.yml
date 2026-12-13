@@ -3,9 +3,8 @@ name: Wildlands Build
 # Сборка APK мобильного лаунчера Wildlands с зашитым Java-рантаймом.
 # Рантаймы берём публично через nightly.link (без логина в GitHub), а не через authed-артефакты upstream.
 
+# Сборка в облаке оставлена как запасной вариант (запуск вручную). Основная сборка — локально на ПК (см. BUILDING-WILDLANDS.md).
 on:
-  push:
-    branches: [ wildlands ]
   workflow_dispatch:
 
 jobs:

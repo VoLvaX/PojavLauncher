@@ -337,6 +337,11 @@ public final class Tools {
         }
 
         javaArgList.addAll(Arrays.asList(getMinecraftJVMArgs(versionId, gamedir)));
+        // Wildlands: вход на сервер через authlib-injector (как в десктопном лаунчере)
+        if (minecraftAccount != null && minecraftAccount.isWildlands) {
+            javaArgList.addAll(net.wildlands.mobile.WildlandsLaunch.extraJvmArgs(
+                    activity, minecraftAccount.wlAuthUrl, net.wildlands.mobile.WildlandsConfig.SERVER_ADDRESS));
+        }
         javaArgList.add("-cp");
         javaArgList.add(launchClassPath + ":" + getLWJGL3ClassPath());
 
